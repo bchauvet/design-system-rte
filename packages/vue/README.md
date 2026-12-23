@@ -1,6 +1,6 @@
 # Luciole — Vue
 
-> **Work in progress.** This package is not published on npm yet. Available: `Avatar`, `Badge`, `Button`, `Card`, `Checkbox`, `CheckboxGroup`, `Chip`, `Divider`, `Grid`, `Icon`, `IconButton`, `IconButtonToggle`, `Link`, `Loader`, `NumberInput`, `Pagination`, `RadioButton`, `RadioButtonGroup`, `Searchbar`, `Stepper`, `Switch`, `Tag`, `Textarea`, `TextInput` and `NavigationProvider`.
+> **Work in progress.** This package is not published on npm yet. Available: `Accordion`, `Avatar`, `Badge`, `Banner`, `Button`, `Card`, `Checkbox`, `CheckboxGroup`, `Chip`, `Divider`, `Drawer`, `Dropdown`, `Grid`, `Icon`, `IconButton`, `IconButtonToggle`, `Link`, `Loader`, `Modal`, `NumberInput`, `Pagination`, `Popover`, `RadioButton`, `RadioButtonGroup`, `Searchbar`, `Stepper`, `Switch`, `Tag`, `Textarea`, `TextInput`, `Toast`, `Tooltip` and `NavigationProvider`.
 
 ### Setup
 
@@ -46,6 +46,8 @@
 - Props use the interfaces and the names of `@design-system-rte/core`. React callbacks become events, `children` becomes the default slot.
 - Vue turns a missing boolean prop into `false`. When a component must know that a boolean was not provided (controlled / uncontrolled state), give it an explicit `undefined` default.
 - Values bind with `v-model:<prop>`, such as `v-model:checked` or `v-model:active-page`.
+- A component that opens binds with `v-model:is-open` and also emits `close` when the user closes it. `Modal`, `Drawer` and `Dropdown` stay open until the parent changes `is-open`.
+- `Modal`, `Drawer`, `Dropdown`, `Popover`, `Tooltip` and `Toast` are rendered in `#overlay-root`, created at the end of `<body>` when needed.
 - In form components, `class`, `style` and `title` go to the container and the other attributes to the native field, which is exposed as `element`.
 - Each component keeps the React folder name, with its `.vue`, `.module.scss`, `docs/` and `stories/`.
 - Differences with React are listed in the `docs/Limitation.md` of the component.
