@@ -1,4 +1,4 @@
-import { join, dirname, resolve } from "path";
+import { join, dirname } from "path";
 
 import type { StorybookConfig } from "@storybook/vue3-vite";
 
@@ -11,7 +11,8 @@ const config: StorybookConfig = {
   framework: {
     name: getAbsolutePath("@storybook/vue3-vite") as "@storybook/vue3-vite",
     options: {
-      docgen: { plugin: "vue-component-meta", tsconfig: resolve(__dirname, "../tsconfig.app.json") },
+      // Relative to the root of the repository. When this file is not found, the whole repository is analysed.
+      docgen: { plugin: "vue-component-meta", tsconfig: "packages/vue/tsconfig.app.json" },
     },
   },
   staticDirs: [{ from: "../../core/assets", to: "/assets" }],
