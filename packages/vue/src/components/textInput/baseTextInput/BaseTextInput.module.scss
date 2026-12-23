@@ -1,0 +1,225 @@
+@use '@design-system-rte/core/design-tokens/main.scss' as *;
+
+.container {
+    display: flex;
+    width: 100%;
+    padding: var(--positive-spacing_0);
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--positive-spacing_0);
+
+    &[data-label-position="side"] {
+        align-items: center;
+        flex-direction: row;
+
+        .text {
+            width: auto;
+            align-items: center;
+        }
+
+        .inputCounter {
+            padding: 0 $positive-spacing-100;
+        }
+    }
+
+    .text {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+        box-sizing: border-box;
+
+        .labelContainer {
+            display: flex;
+            align-items: flex-start;
+
+            .inputLabel {
+                color: var(--content-secondary);
+                @include typography-text-m-regular;
+
+                &[data-disabled="true"] {
+                    pointer-events: none;
+                }
+            }
+        }
+    }
+
+    .inputContainer {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        width: 100%;
+        min-width: 48px;
+        align-self: stretch;
+
+        .input {
+            &[data-disabled="true"] {
+                cursor: not-allowed;
+
+            }
+
+            display: flex;
+
+            .inputBar {
+                box-sizing: border-box;
+                display: flex;
+                flex: 1;
+                align-items: center;
+                gap: $positive-spacing-100;
+                min-width: 48px;
+                height: 32px;
+                padding: $positive-spacing-050 $positive-spacing-100;
+                border: $width-xs solid var(--border-secondary);
+                border-radius: $radius-s;
+                background: linear-gradient(var(--elevation-surface-inner-shadow), var(--elevation-surface-inner-shadow)), var(--background-default);
+                transition: border-color 200ms, box-shadow 200ms;
+                @include neutral-inner-shadow;
+
+                &[data-compact-spacing="true"] {
+                    height: 24px;
+                    padding-block: 0;
+                }
+
+                &:not([data-disabled="true"], [data-read-only="true"]) {
+                    &:hover {
+                        border-color: var(--border-primary);
+                    }
+
+                    &[data-highlighted="true"],
+                    &:focus-within,
+                    &:active {
+                        border-color: var(--border-brand-default);
+                        box-shadow: inset 0 1px 4px var(--elevation-shadow-key), inset 0 0 0 $width-xs var(--border-brand-default);
+                    }
+                }
+
+                &[data-read-only="true"],
+                &[data-disabled="true"] {
+                    background-color: var(--background-disabled);
+                }
+
+                &[data-read-only="true"] {
+                    border-color: var(--border-tertiary);
+
+                    &:focus-within {
+                        outline: $width-xs solid var(--border-brand-focused);
+                    }
+                }
+
+                &[data-disabled="true"] {
+                    border-color: var(--border-disabled);
+                }
+
+                &[data-error="true"]:not([data-disabled="true"], [data-read-only="true"]) {
+                    border-color: var(--border-danger);
+                    box-shadow: inset 0 1px 4px var(--elevation-shadow-key), inset 0 0 0 $width-xs var(--border-danger);
+                }
+
+                &[data-error="true"] .leftIcon {
+                    color: var(--content-danger-default);
+                }
+
+                @media (prefers-reduced-motion: reduce) {
+                    transition: none;
+                }
+            }
+
+            .leftIcon {
+                flex-shrink: 0;
+                color: var(--content-tertiary);
+            }
+
+            .inputField {
+                box-sizing: border-box;
+                flex: 1;
+                min-width: 0;
+                height: 100%;
+                border: none;
+                padding: 0 $positive-spacing-100;
+                background: transparent;
+                color: var(--content-secondary);
+                @include typography-text-m;
+
+                &::-ms-reveal {
+                    display: none;
+                }
+
+                &:focus {
+                    outline: none;
+                }
+
+                &:read-only {
+                    cursor: default;
+                }
+
+                &:disabled {
+                    color: var(--content-disabled);
+                    cursor: not-allowed;
+                    pointer-events: none;
+                }
+
+                &::placeholder {
+                    color: var(--content-disabled);
+                }
+
+                &[data-with-left-icon="true"] {
+                    padding-left: 0;
+                }
+
+                &[data-with-right-icon="true"] {
+                    padding-right: 0;
+                }
+            }
+
+            .rightIcon:focus-visible {
+                outline-offset: 2px;
+            }
+        }
+
+        .assistiveText {
+            display: flex;
+            align-items: center;
+            gap: $positive-spacing-050;
+            padding: $positive-spacing-050 $positive-spacing-100;
+
+            .assistiveIconError {
+                color: var(--content-danger-default);
+            }
+
+            .assistiveIconSuccess {
+                color: var(--content-success-default);
+            }
+
+            .assistiveLabel {
+
+                transition: color 200ms;
+
+                &[data-appearance="error"] {
+                    color: var(--content-danger-default);
+                    @include typography-text-input-s-bold;
+                    margin: $positive-spacing-0;
+                }
+
+                &[data-appearance="success"] {
+                    color: var(--content-success-default);
+                    @include typography-text-input-s-bold;
+                    margin: $positive-spacing-0;
+                }
+
+                &[data-appearance="description"] {
+                    color: var(--content-tertiary);
+                    @include typography-text-input-tertiary-regular;
+                    margin: $positive-spacing-0;
+                }
+            }
+        }
+    }
+}
+
+.inputCounter {
+    color: var(--content-tertiary);
+    @include typography-text-s-regular;
+    margin-block: $positive-spacing-0;
+}

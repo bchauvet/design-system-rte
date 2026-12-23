@@ -8,6 +8,7 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import { computed, ref } from "vue";
 
 import Button from "../../button/Button.vue";
+import TextInput from "../../textInput/TextInput.vue";
 import Chip from "../Chip.vue";
 
 const meta = {
@@ -190,9 +191,8 @@ export const Input: Story = {
     ...Default.args,
     type: "input",
   },
-  // Native field until the TextInput component is available in this package.
   render: (args) => ({
-    components: { Button, Chip },
+    components: { Button, Chip, TextInput },
     setup: () => {
       const inputValue = ref("");
       const values = ref(["Chip 1", "Chip 2"]);
@@ -210,7 +210,7 @@ export const Input: Story = {
     template: `
       <div style="display: flex; flex-direction: column; gap: 10px">
         <form style="display: flex; gap: 10px; align-items: end" @submit.prevent="addValue">
-          <label>Ajouter un chip <input v-model="inputValue" /></label>
+          <TextInput v-model:value="inputValue" label="Ajouter un chip" />
           <Button label="Ajouter" type="submit" />
         </form>
         <div

@@ -11,6 +11,7 @@ import { computed, ref } from "vue";
 
 import { expectLogWarn, focusElementBeforeComponent } from "../../../../.storybook/testing/testing.utils";
 import Button from "../../button/Button.vue";
+import IconButton from "../../iconButton/IconButton.vue";
 import Stepper from "../Stepper.vue";
 
 const meta = {
@@ -179,7 +180,7 @@ export const LinearProgression: Story = {
     activeStepId: "1",
   },
   render: (args) => ({
-    components: { Button, Stepper },
+    components: { Button, IconButton, Stepper },
     setup: () => {
       const currentSteps = ref<Step[]>([]);
       const activeIndex = ref(0);
@@ -205,7 +206,7 @@ export const LinearProgression: Story = {
       <div style="display: flex; gap: 8px">
         <Button :disabled="!activeStepId" label="Valider" @click="leaveStep('complete')" />
         <Button :disabled="!activeStepId" label="Valider partiellement" @click="leaveStep('incomplete')" />
-        <Button hierarchy="text" label="Recommencer" @click="reset" />
+        <IconButton hierarchy="text" name="reload" aria-label="Recommencer" @click="reset" />
       </div>
     `,
   }),

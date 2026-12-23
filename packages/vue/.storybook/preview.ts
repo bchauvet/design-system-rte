@@ -23,6 +23,10 @@ const preview: Preview = {
       `,
     }),
   ],
+  // The theme selector outlives the stories and could keep the focus of the previous one.
+  beforeEach: () => {
+    (document.activeElement as HTMLElement | null)?.blur();
+  },
   parameters: {
     controls: {
       matchers: {

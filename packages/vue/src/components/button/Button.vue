@@ -8,11 +8,12 @@ import {
   ButtonBadgeSizeMapping,
   ButtonIconSize,
 } from "@design-system-rte/core/components/button/common/common-button.constants";
-import { computed, useTemplateRef, type FunctionalComponent } from "vue";
+import { computed, useTemplateRef } from "vue";
 
 import Badge from "../badge/Badge.vue";
 import Icon from "../icon/Icon.vue";
 
+import { getButtonBadgeProps, PassThrough } from "./button-badge";
 import style from "./Button.module.scss";
 
 // showBadge and badgeSize have no effect on the React button either.
@@ -45,25 +46,14 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>();
 const element = useTemplateRef<HTMLButtonElement>("element");
 defineExpose({ element });
 
-const PassThrough: FunctionalComponent = (_, { slots }) => slots.default?.();
-
 const resolvedStyle = computed(() => resolveButtonStyle({ appearance, hierarchy, isCritical, isReversed }));
 
-const badgeProps = computed(() => {
-  const hasCount = badgeContent === "number" && !!badgeCount && badgeCount > 0;
-  const hasIcon = badgeContent === "icon" && !!badgeIcon;
-  if (!hasCount && !hasIcon) {
-    return null;
-  }
-
-  return {
-    badgeType,
-    size: ButtonBadgeSizeMapping[size],
-    content: size === "s" ? "empty" : badgeContent,
-    count: badgeCount,
-    icon: badgeIcon,
-  };
-});
+const badgeProps = computed(() =>
+  getButtonBadgeProps(
+    { badgeContent, badgeCount, badgeIcon, badgeType },
+    { buttonSize: size, badgeSize: ButtonBadgeSizeMapping[size] },
+  ),
+);
 </script>
 
 <template>
