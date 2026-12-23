@@ -15,6 +15,10 @@ const DEVELOPEMENT_DEPLOYMENT_CONFIG = {
     title: "React",
     url: "http://localhost:7008",
   },
+  vue: {
+    title: "Vue",
+    url: "http://localhost:7009",
+  },
 };
 
 const PRODUCTION_DEPLOYMENT_CONFIG = {
@@ -25,6 +29,10 @@ const PRODUCTION_DEPLOYMENT_CONFIG = {
   react: {
     title: "React",
     url: `${PRODUCTION_PATH}/react/`,
+  },
+  vue: {
+    title: "Vue",
+    url: `${PRODUCTION_PATH}/vue/`,
   },
 };
 

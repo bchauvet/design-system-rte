@@ -1,0 +1,315 @@
+@use '@design-system-rte/core/design-tokens/main-internal.scss' as *;
+
+$row-gap: $positive-spacing_050;
+$icon-size: $positive-spacing_200;
+
+.rte-treeview-item {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-height: 32px;
+
+  &[data-has-checked-items="true"] {
+    .rte-treeview-item-checkbox {
+      visibility: visible;
+    }
+  }
+
+  &[data-root-depth="true"]:not([data-has-children="true"]) .rte-treeview-item-borders-container {
+    padding-left: var(--treeview-root-indent, 0);
+  }
+
+  &[data-is-compact="true"] {
+    min-height: 24px;
+
+    .rte-treeview-item-row {
+      min-height: 24px;
+    }
+
+    .rte-treeview-item-main-content {
+      height: 20px;
+      padding: $positive-spacing_025 $positive-spacing_050;
+    }
+
+    .rte-treeview-item-chevron {
+      background: transparent;
+
+      &:hover {
+        background: transparent;
+      }
+
+      &:focus-visible {
+        outline: 1px solid var(--border-brand-focused);
+        outline-offset: 0;
+      }
+    }
+  }
+
+  &[data-disabled="true"] {
+    .rte-treeview-item-row {
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .rte-treeview-item-main-content {
+      background: var(--background-disabled);
+    }
+
+    .rte-treeview-item-content,
+    .rte-treeview-item-icon {
+      color: var(--content-disabled);
+    }
+  }
+
+  &[data-is-selected="true"]>.rte-treeview-item-row {
+    background: var(--background-selected);
+  }
+
+  &[data-is-selected="true"]>.rte-treeview-item-row {
+    .rte-treeview-item-main-content {
+      background: var(--background-brand-default);
+      color: var(--content-primary-inverse);
+    }
+
+    .rte-treeview-item-content,
+    .rte-treeview-item-icon {
+      color: var(--content-primary-inverse);
+    }
+
+    &:hover .rte-treeview-item-main-content {
+      background: var(--background-brand-hover);
+    }
+  }
+
+  &[data-is-expanded="true"]:not([data-is-compact="true"])>.rte-treeview-item-row .rte-treeview-item-chevron::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: $width-xs;
+    height: calc(#{$positive-spacing_200} / 2);
+    background: var(--border-tertiary);
+    transform: translateX(-50%) translateY(100%);
+  }
+}
+
+.rte-treeview-item-row {
+  display: flex;
+  align-items: center;
+  gap: $row-gap;
+  min-height: 32px;
+  border-radius: $radius-s;
+  cursor: pointer;
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+
+  .rte-treeview-item-main-content:hover {
+    background: var(--background-hover);
+  }
+}
+
+.rte-treeview-item-borders-container {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.rte-treeview-item-content-wrapper {
+  display: flex;
+  align-items: center;
+  gap: $row-gap;
+  flex: 1;
+  min-width: 0;
+}
+
+.rte-treeview-item-main-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: $row-gap;
+  min-width: 0;
+  padding: $row-gap;
+  border-radius: $radius-s;
+  transition: background-color 120ms;
+  box-sizing: border-box;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  &:focus-within:not(:has(.rte-treeview-item-action-button:focus)) {
+    box-shadow: 0 0 0 1px var(--border-brand-focused);
+    border-radius: $radius-s;
+  }
+}
+
+.rte-treeview-item-checkbox {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: $icon-size;
+  visibility: hidden;
+  cursor: pointer;
+  border-radius: $radius-xs;
+  padding: 0 $positive-spacing_050;
+
+
+  .rte-treeview-item-row:hover &,
+  .rte-treeview-item-row:focus-within & {
+    visibility: visible;
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--border-brand-focused);
+    outline-offset: 0;
+  }
+}
+
+.rte-treeview-item-checkbox-spacer {
+  flex-shrink: 0;
+  width: $positive-spacing_250;
+  min-width: $positive-spacing_250;
+}
+
+.rte-treeview-item-chevron {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: $icon-size;
+  min-width: $icon-size;
+  height: $icon-size;
+  padding: 0;
+  background: var(--background-neutral-regular-default);
+  border: none;
+  border-radius: $radius-xs;
+  cursor: pointer;
+  color: var(--content-secondary);
+  position: relative;
+
+  &:hover {
+    background: var(--background-neutral-navigation-hover);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--border-brand-focused);
+    outline-offset: 0;
+  }
+}
+
+.rte-treeview-item-chevron-spacer {
+  flex-shrink: 0;
+  width: $icon-size;
+  min-width: $icon-size;
+}
+
+.rte-treeview-item-action {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rte-treeview-item-action-button {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: $icon-size;
+  height: $icon-size;
+  background: transparent;
+  border: none;
+  border-radius: $radius-xs;
+  cursor: pointer;
+  color: inherit;
+  padding: 0;
+
+  &:hover {
+    background: transparent;
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--border-brand-focused);
+    outline-offset: 0;
+  }
+
+  :host(.selected) & {
+    &:focus-visible {
+      outline-color: var(--border-inverse);
+    }
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.rte-treeview-item-icon {
+  flex-shrink: 0;
+  color: var(--content-secondary);
+}
+
+.rte-treeview-item-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: $row-gap;
+  min-width: 0;
+  @include typography-button-s;
+  color: var(--content-secondary);
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.rte-treeview-item-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+}
+
+.rte-treeview-item-badge {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.rte-treeview-item-children {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  transition: grid-template-rows 140ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  &.rte-treeview-item-children-open {
+    grid-template-rows: 1fr;
+  }
+}
+
+.rte-treeview-item-children-list {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  overflow: hidden;
+
+  .rte-treeview-item-children-open > & {
+    overflow: visible;
+  }
+}

@@ -17,7 +17,7 @@ function parsePackagesArg() {
       .map((pkg) => pkg.trim())
       .filter(Boolean);
   }
-  return ["core", "angular", "react"];
+  return ["core", "angular", "react", "vue"];
 }
 
 const packages = parsePackagesArg();

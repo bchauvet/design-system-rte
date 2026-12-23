@@ -1,0 +1,2 @@
+- Avec une page ou moins, la pagination ne s'affiche pas.
+- Si `activePage` est liée et que le parent refuse le changement, la page affichée ne change pas. Le composant React affiche la nouvelle page malgré tout.

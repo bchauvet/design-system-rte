@@ -1,0 +1,1 @@
+- Pour un bouton avec un texte visible, utilisez `Button`.

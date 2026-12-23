@@ -48,6 +48,8 @@ jobs:
 
       - name: Build Storybook
         run: npm run build-base-storybook
+        env:
+          NODE_OPTIONS: "--max-old-space-size=4096"
 
       - name: Sanitize branch name
         id: vars
@@ -65,6 +67,7 @@ jobs:
           PREVIEW_BASE_URL="https://opensource.rte-france.com/design-system-rte/preview/${{ steps.vars.outputs.slug }}"
           sed -i "s|https://opensource.rte-france.com/design-system-rte/angular|$PREVIEW_BASE_URL/angular|g" packages/design-docs/storybook-static/index.html
           sed -i "s|https://opensource.rte-france.com/design-system-rte/react|$PREVIEW_BASE_URL/react|g" packages/design-docs/storybook-static/index.html
+          sed -i "s|https://opensource.rte-france.com/design-system-rte/vue|$PREVIEW_BASE_URL/vue|g" packages/design-docs/storybook-static/index.html
 
       - name: Check if PR to main exists
         id: prcheck

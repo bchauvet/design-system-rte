@@ -19,7 +19,7 @@ This guide describes the two ways to add new icons to the RTE Design System: **a
 
 ## 1. Context
 
-Icons in the Design System are centralized in the `core` package and automatically propagated to the `react` and `angular` packages via a generation script.
+Icons in the Design System are centralized in the `core` package and automatically propagated to the `react`, `angular` and `vue` packages via a generation script.
 
 ### Files involved:
 
@@ -29,6 +29,7 @@ packages/react/src/components/icon/generated/                    ← auto-genera
 packages/react/src/components/icon/IconMap.ts                    ← auto-generated React map
 packages/angular/.../src/lib/components/icon/icon-map.ts       ← auto-generated Angular map
 packages/angular/.../src/lib/components/icon/icon-glyphs.ts      ← auto-generated SVG literals for Angular
+packages/vue/src/components/icon/IconMap.ts                      ← auto-generated Vue map (SVGs are loaded on demand)
 ```
 
 Only the first step is manual: **placing the correct SVG in `packages/core/assets/icons/`**. The rest is handled by `npm run generate:icons`.
@@ -51,11 +52,12 @@ Icons whose name ends with `_filled` or `_outlined` are automatically recognized
 
 ### Component generation
 
-The `npm run generate:icons` command chains three operations:
+The `npm run generate:icons` command chains four operations:
 
 1. **React** — Converts all SVGs from `packages/core/assets/icons/` into `.tsx` components via `@svgr/cli`, then regenerates `IconMap.ts` and `generated/index.ts`
 2. **Angular** — Reads SVGs from `packages/core/assets/icons/` and regenerates `icon-map.ts` and `icon-glyphs.ts`
-3. **Lint** — Runs `lint:fix` across the entire project
+3. **Vue** — Reads SVGs from `packages/core/assets/icons/` and regenerates `IconMap.ts`
+4. **Lint** — Runs `lint:fix` across the entire project
 
 No manual changes to the generated files are needed.
 
@@ -147,8 +149,9 @@ Before saving your work, make sure the icons were correctly added:
    - the new `.svg` files in `packages/core/assets/icons/`
    - for **React**: the new components in `packages/react/src/components/icon/generated/` and an updated `IconMap.ts`
    - for **Angular**: updated `icon-map.ts` and `icon-glyphs.ts` files in `packages/angular/.../components/icon/`
+   - for **Vue**: an updated `IconMap.ts` in `packages/vue/src/components/icon/`
 
-   If the React or Angular files are missing, the generation did not work: run `npm run generate:icons` again and read the messages displayed in the terminal.
+   If the React, Angular or Vue files are missing, the generation did not work: run `npm run generate:icons` again and read the messages displayed in the terminal.
 
 2. **Check the icons visually.** Click on each new `.svg` file to preview it and compare it with the Figma design: right shape, no missing part, correct `_outlined` / `_filled` variant.
 

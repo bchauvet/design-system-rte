@@ -51,6 +51,8 @@ jobs:
 
       - name: Build Base Storybook
         run: npm run build-base-storybook
+        env:
+          NODE_OPTIONS: "--max-old-space-size=4096"
 
       - name: Deploy to GitHub Pages (root)
         uses: peaceiris/actions-gh-pages@v3

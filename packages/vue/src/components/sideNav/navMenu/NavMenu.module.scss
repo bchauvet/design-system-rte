@@ -1,0 +1,169 @@
+@use '@design-system-rte/core/design-tokens/main-internal.scss' as *;
+
+.navMenuContainer {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    transition: background-color 300ms;
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+
+    box-sizing: border-box;
+
+    .navMenu {
+        @include typography-button-m;
+        display: flex;
+        padding: $positive-spacing_100 $positive-spacing_075;
+        align-items: center;
+        gap: $positive-spacing_100;
+        flex: 1 0 0;
+        user-select: none;
+        justify-content: space-between;
+        width: 100%;
+        box-sizing: border-box;
+        cursor: pointer;
+        border-left: $width-m solid transparent;
+        color: var(--rte-side-nav-item-label);
+        transition: border-left 0.2s ease;
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+
+        .menuContentLeft {
+            display: flex;
+            align-items: center;
+            gap: $positive-spacing_100;
+        }
+
+        .menuContentRight {
+            display: flex;
+            align-items: center;
+            gap: $positive-spacing_050;
+        }
+
+        &:hover {
+            background: var(--rte-side-nav-item-bg-hover);
+            color: var(--rte-side-nav-item-label);
+        }
+
+        &:link {
+            text-decoration: none;
+            color: inherit;
+
+            &:hover {
+                text-decoration: none;
+                color: inherit;
+            }
+        }
+
+    }
+
+    &[data-active='true'] {
+        .navMenu {
+            background: var(--rte-side-nav-item-bg-pressed);
+            border-left: $width-m solid var(--rte-side-nav-item-border-active);
+            color: var(--rte-side-nav-item-label);
+        }
+    }
+
+    &[data-collapsed='true'] {
+        .navMenu {
+            padding: $positive-spacing_100 $positive-spacing_150;
+            justify-content: center;
+            gap: 0;
+            border-left: none;
+
+            .menuContentLeft {
+                flex: 1 0 0;
+            }
+        }
+    }
+
+    &[data-nested='true'] {
+        .navMenu {
+            @include typography-button-s;
+            border-radius: 0;
+            border-left: $width-xs solid var(--rte-side-nav-item-border-hierarchy);
+            padding: $positive-spacing_050 $positive-spacing_100;
+            transition: border-left 0.2s ease;
+
+            @media (prefers-reduced-motion: reduce) {
+                transition: none;
+            }
+        }
+
+        &[data-active='true'] {
+            .navMenu {
+                border-left: $width-m solid var(--rte-side-nav-item-border-active);
+            }
+        }
+    }
+
+    .navMenu:focus-visible,
+    &[data-active='true'] .navMenu:focus-visible,
+    &[data-nested='true'] .navMenu:focus-visible,
+    &[data-nested='true'][data-active='true'] .navMenu:focus-visible {
+        outline: none;
+        background: var(--rte-side-nav-item-bg-hover);
+        border-radius: 0;
+        box-shadow:
+            inset 0 $width-xs 0 0 var(--rte-side-nav-item-border-focus),
+            inset 0 calc(-1 * #{$width-xs}) 0 0 var(--rte-side-nav-item-border-focus),
+            inset calc(-1 * #{$width-xs}) 0 0 0 var(--rte-side-nav-item-border-focus);
+    }
+
+    &:not([data-active='true']) .navMenu:focus-visible,
+    &[data-nested='true']:not([data-active='true']) .navMenu:focus-visible {
+        border-left-color: var(--rte-side-nav-item-border-focus);
+    }
+
+    &[data-collapsed='true'] .navMenu:focus-visible {
+        box-shadow: inset 0 0 0 $width-xs var(--rte-side-nav-item-border-focus);
+    }
+
+    &:not([data-collapsed='true']) .menuIcon {
+        flex-shrink: 0;
+        transition: transform 200ms;
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+
+        margin-left: auto;
+
+        &[data-open='true'] {
+            transform: rotate(90deg);
+        }
+    }
+
+    .nestedMenu {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 300ms, padding 300ms;
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+
+        padding-left: $positive-spacing_200;
+        gap: 0;
+
+        &[data-open='true'] {
+            max-height: 1000px;
+            overflow: visible;
+            padding-top: $positive-spacing_050;
+            padding-bottom: $positive-spacing_050;
+        }
+    }
+
+    .icon {
+        flex-shrink: 0;
+    }
+}

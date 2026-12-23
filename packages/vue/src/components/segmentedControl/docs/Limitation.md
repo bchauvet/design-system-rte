@@ -1,0 +1,3 @@
+- Le composant ne s'affiche pas, avec un avertissement dans la console, s'il n'a pas deux ou trois options, ou si certaines seulement ont une icône.
+- Un libellé trop long est tronqué.
+- Les flèches déplacent le focus, Entrée ou Espace sélectionne.

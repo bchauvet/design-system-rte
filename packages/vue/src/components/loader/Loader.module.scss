@@ -1,0 +1,72 @@
+@use '@design-system-rte/core/design-tokens/main.scss' as *;
+
+.loader {
+    width: fit-content;
+    height: auto;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: $positive-spacing_050;
+    animation: fade-in 150ms linear;
+
+    &[data-label-position='under'] {
+        flex-direction: column;
+        padding: $positive-spacing_0;
+
+        .label {
+            margin-left: 0;
+            margin-top: $positive-spacing_050;
+        }
+    }
+
+    .svgLoader {
+        animation: spin 2s infinite linear;
+    }
+
+    .label {
+
+        margin-left: $positive-spacing_100;
+        color: var(--content-brand-default);
+        word-wrap: break-word;
+
+        &[data-appearance='reverse'] {
+            color: var(--content-primary-inverse);
+        }
+
+        &[data-size='small'] {
+            @include typography-text-xs;
+        }
+
+        &[data-size='medium'] {
+            @include typography-text-s;
+        }
+
+        &[data-size='large'] {
+            @include typography-text-m;
+        }
+
+
+    }
+
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0
+    }
+
+    to {
+        opacity: 1
+    }
+}
