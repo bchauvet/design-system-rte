@@ -1,0 +1,1 @@
+import{d as p,S as c,p as f}from"./iframe-BSBRVPVE.js";function d(o){const t=f(o),a=p({props:{to:{type:String,required:!0}},setup:(r,{slots:e})=>()=>{var n;return c("a",{href:r.to,onClick:u=>{u.preventDefault(),t.value=r.to}},(n=e.default)==null?void 0:n.call(e))}});return{path:t,RouterLink:a}}export{d as c};

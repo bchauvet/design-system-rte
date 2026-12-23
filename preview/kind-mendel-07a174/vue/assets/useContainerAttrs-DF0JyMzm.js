@@ -1,1 +1,0 @@
-import{V as o,j as e}from"./iframe-BycyvtMk.js";const c=["class","style","title"];function a(){const t=o(),s=e(()=>i(t,r=>c.includes(r))),n=e(()=>i(t,r=>!c.includes(r)));return{containerAttrs:s,inputAttrs:n}}function i(t,s){return Object.fromEntries(Object.entries(t).filter(([n])=>s(n)))}export{a as u};

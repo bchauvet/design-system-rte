@@ -26,6 +26,9 @@ import { default as Loader } from './components/loader/Loader.vue';
 import { default as Modal } from './components/modal/Modal.vue';
 import { default as NumberInput } from './components/numberInput/NumberInput.vue';
 import { default as Pagination } from './components/pagination/Pagination.vue';
+import { default as DatePicker } from './components/pickers/datepicker/DatePicker.vue';
+import { default as DateRangePicker } from './components/pickers/daterangepicker/DateRangePicker.vue';
+import { default as TimePicker } from './components/pickers/timepicker/TimePicker.vue';
 import { default as Popover } from './components/popover/Popover.vue';
 import { default as RadioButton } from './components/radioButton/RadioButton.vue';
 import { default as RadioButtonGroup } from './components/radioButtonGroup/RadioButtonGroup.vue';
@@ -46,4 +49,4 @@ import { default as ToastQueueProvider } from './components/toast/toastQueue/Toa
 import { default as Tooltip } from './components/tooltip/Tooltip.vue';
 import { default as Treeview } from './components/treeview/Treeview.vue';
 import { default as NavigationProvider } from './provider/NavigationProvider.vue';
-export { Accordion, Avatar, Badge, Banner, BaseSideNav, Breadcrumbs, Button, Card, Checkbox, CheckboxGroup, Chip, Divider, Drawer, Dropdown, DropdownItem, DynamicTab, FileUpload, Grid, GridCol, Header, Icon, IconButton, IconButtonGroup, IconButtonToggle, Link, Loader, Modal, NavigationProvider, NumberInput, Pagination, Popover, RadioButton, RadioButtonGroup, Searchbar, SegmentedControl, Select, SideNav, SplitButton, Stepper, Switch, Tab, Tag, Textarea, TextInput, Toast, ToastQueueProvider, Tooltip, Treeview, };
+export { Accordion, Avatar, Badge, Banner, BaseSideNav, Breadcrumbs, Button, Card, Checkbox, CheckboxGroup, Chip, DatePicker, DateRangePicker, Divider, Drawer, Dropdown, DropdownItem, DynamicTab, FileUpload, Grid, GridCol, Header, Icon, IconButton, IconButtonGroup, IconButtonToggle, Link, Loader, Modal, NavigationProvider, NumberInput, Pagination, Popover, RadioButton, RadioButtonGroup, Searchbar, SegmentedControl, Select, SideNav, SplitButton, Stepper, Switch, Tab, Tag, Textarea, TextInput, TimePicker, Toast, ToastQueueProvider, Tooltip, Treeview, };
