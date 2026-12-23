@@ -1,0 +1,1 @@
+import{p as o,w as i,I as m}from"./iframe-BzjVDEQi.js";function l(e,r){const t=o(e()),a=o(e());let u;return i(e,s=>{clearTimeout(u),s?(t.value=!0,requestAnimationFrame(()=>requestAnimationFrame(()=>{a.value=e()}))):(a.value=!1,u=setTimeout(()=>{t.value=!1},r))}),m(()=>clearTimeout(u)),{shouldRender:t,isAnimating:a}}export{l as u};

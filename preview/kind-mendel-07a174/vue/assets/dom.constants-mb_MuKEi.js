@@ -1,0 +1,1 @@
+const a="overlay-root",n=['button:not([tabindex="-1"])',"a[href]","input","select","textarea","details",'[tabindex]:not([tabindex="-1"])'],o=n.map(t=>t+":not([disabled]):not([aria-hidden]):not([tabindex='-1'])").join(","),e=["button",'[role="button"]','[tabindex]:not([tabindex="-1"])'].map(t=>t+":not([disabled]):not([aria-hidden])").join(",");export{e as F,a as O,o as a};

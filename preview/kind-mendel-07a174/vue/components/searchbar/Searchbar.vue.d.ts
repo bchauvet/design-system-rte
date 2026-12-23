@@ -29,11 +29,12 @@ declare const _default: import('vue').DefineComponent<__VLS_PublicProps, {
             readonly readOnly?: boolean | undefined;
             readonly width?: string | undefined;
             readonly inputStyle?: import('vue').StyleValue;
-            readonly error?: boolean | undefined;
             readonly label?: string | undefined;
-            readonly errorMessage?: string | undefined;
-            readonly placeholder?: string | undefined;
+            readonly error?: boolean | undefined;
             readonly compactSpacing?: boolean | undefined;
+            readonly placeholder?: string | undefined;
+            readonly errorMessage?: string | undefined;
+            readonly leftIcon?: string | undefined;
             readonly labelPosition?: import('@design-system-rte/core/components/text-input/text-input.interface').LabelPosition | undefined;
             readonly showLabelRequirement?: boolean | undefined;
             readonly assistiveTextLabel?: string | undefined;
@@ -41,7 +42,6 @@ declare const _default: import('vue').DefineComponent<__VLS_PublicProps, {
             readonly showAssistiveIcon?: boolean | undefined;
             readonly defaultValue?: string | undefined;
             readonly showCounter?: boolean | undefined;
-            readonly leftIcon?: string | undefined;
             readonly rightIconAction?: import('@design-system-rte/core/components/text-input/text-input.interface').RightIconAction | undefined;
             readonly highlighted?: boolean | undefined;
             readonly "onUpdate:value"?: ((value: string) => any) | undefined;

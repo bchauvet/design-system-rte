@@ -1,1 +1,0 @@
-import{L as o,e as r}from"./iframe-DxZWB-QX.js";const c=["class","style","title"];function a(){const t=o(),s=r(()=>i(t,n=>c.includes(n))),e=r(()=>i(t,n=>!c.includes(n)));return{containerAttrs:s,inputAttrs:e}}function i(t,s){return Object.fromEntries(Object.entries(t).filter(([e])=>s(e)))}export{a as u};
