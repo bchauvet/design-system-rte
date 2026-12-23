@@ -48,6 +48,8 @@ jobs:
 
       - name: Build Storybook
         run: npm run build-base-storybook
+        env:
+          NODE_OPTIONS: "--max-old-space-size=4096"
 
       - name: Sanitize branch name
         id: vars
