@@ -10,13 +10,13 @@ interface TextInputProps extends Omit<CoreTextInputProps, "id" | "rightIconSize"
 declare const _default: import('vue').DefineComponent<TextInputProps, {
     element: import('vue').ComputedRef<HTMLInputElement | null>;
 }, {}, {}, {}, import('vue').ComponentOptionsMixin, import('vue').ComponentOptionsMixin, {
-    "update:value": (value: string) => any;
     rightIconClick: () => any;
     enterKeyDown: (value: string) => any;
+    "update:value": (value: string) => any;
 }, string, import('vue').PublicProps, Readonly<TextInputProps> & Readonly<{
-    "onUpdate:value"?: ((value: string) => any) | undefined;
     onRightIconClick?: (() => any) | undefined;
     onEnterKeyDown?: ((value: string) => any) | undefined;
+    "onUpdate:value"?: ((value: string) => any) | undefined;
 }>, {
     width: string;
 }, {}, {}, {}, string, import('vue').ComponentProvideOptions, false, {
@@ -36,20 +36,20 @@ declare const _default: import('vue').DefineComponent<TextInputProps, {
             readonly error?: boolean | undefined;
             readonly compactSpacing?: boolean | undefined;
             readonly placeholder?: string | undefined;
-            readonly errorMessage?: string | undefined;
             readonly leftIcon?: string | undefined;
-            readonly labelPosition?: import('@design-system-rte/core/components/text-input/text-input.interface').LabelPosition | undefined;
+            readonly errorMessage?: string | undefined;
             readonly showLabelRequirement?: boolean | undefined;
+            readonly labelPosition?: import('@design-system-rte/core/components/text-input/text-input.interface').LabelPosition | undefined;
+            readonly defaultValue?: string | undefined;
             readonly assistiveTextLabel?: string | undefined;
             readonly assistiveAppearance?: import('@design-system-rte/core/components/text-input/text-input.interface').AssistiveAppearance | undefined;
             readonly showAssistiveIcon?: boolean | undefined;
-            readonly defaultValue?: string | undefined;
             readonly showCounter?: boolean | undefined;
             readonly rightIconAction?: import('@design-system-rte/core/components/text-input/text-input.interface').RightIconAction | undefined;
             readonly highlighted?: boolean | undefined;
-            readonly "onUpdate:value"?: ((value: string) => any) | undefined;
             readonly onRightIconClick?: (() => any) | undefined;
             readonly onEnterKeyDown?: ((value: string) => any) | undefined;
+            readonly "onUpdate:value"?: ((value: string) => any) | undefined;
         } & import('vue').VNodeProps & import('vue').AllowedComponentProps & import('vue').ComponentCustomProps;
         $attrs: import('vue').Attrs;
         $refs: {
@@ -63,20 +63,20 @@ declare const _default: import('vue').DefineComponent<TextInputProps, {
         $root: import('vue').ComponentPublicInstance | null;
         $parent: import('vue').ComponentPublicInstance | null;
         $host: Element | null;
-        $emit: ((event: "update:value", value: string) => void) & ((event: "rightIconClick") => void) & ((event: "enterKeyDown", value: string) => void);
+        $emit: ((event: "rightIconClick") => void) & ((event: "enterKeyDown", value: string) => void) & ((event: "update:value", value: string) => void);
         $el: any;
         $options: import('vue').ComponentOptionsBase<Readonly<{
             value?: string;
         } & import('./baseTextInput/BaseTextInput.vue').BaseTextInputProps> & Readonly<{
-            "onUpdate:value"?: ((value: string) => any) | undefined;
             onRightIconClick?: (() => any) | undefined;
             onEnterKeyDown?: ((value: string) => any) | undefined;
+            "onUpdate:value"?: ((value: string) => any) | undefined;
         }>, {
             element: Readonly<import('vue').ShallowRef<HTMLInputElement | null>>;
         }, {}, {}, {}, import('vue').ComponentOptionsMixin, import('vue').ComponentOptionsMixin, {
-            "update:value": (value: string) => any;
             rightIconClick: () => any;
             enterKeyDown: (value: string) => any;
+            "update:value": (value: string) => any;
         }, string, {}, {}, string, {}, import('vue').GlobalComponents, import('vue').GlobalDirectives, string, import('vue').ComponentProvideOptions> & {
             beforeCreate?: (() => void) | (() => void)[];
             created?: (() => void) | (() => void)[];
@@ -100,9 +100,9 @@ declare const _default: import('vue').DefineComponent<TextInputProps, {
     } & Readonly<{}> & Omit<Readonly<{
         value?: string;
     } & import('./baseTextInput/BaseTextInput.vue').BaseTextInputProps> & Readonly<{
-        "onUpdate:value"?: ((value: string) => any) | undefined;
         onRightIconClick?: (() => any) | undefined;
         onEnterKeyDown?: ((value: string) => any) | undefined;
+        "onUpdate:value"?: ((value: string) => any) | undefined;
     }>, "element"> & {
         element: HTMLInputElement | null;
     } & {} & import('vue').ComponentCustomProperties & {} & {
