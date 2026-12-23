@@ -1,0 +1,886 @@
+import { DATEPICKER_DEFAULT_PLACEHOLDER } from "@design-system-rte/core/components/datepicker/datepicker.constants";
+import { formatDate } from "@design-system-rte/core/components/datepicker/datepicker.utils";
+import {
+  TESTING_ARROW_DOWN_KEY,
+  TESTING_ARROW_LEFT_KEY,
+  TESTING_ARROW_RIGHT_KEY,
+  TESTING_ARROW_UP_KEY,
+  TESTING_BACKSPACE_KEY,
+  TESTING_ESCAPE_KEY,
+} from "@design-system-rte/core/constants/keyboard/keyboard-test.constants";
+import type { Meta, StoryObj } from "@storybook/vue3-vite";
+import { userEvent, expect, fn, within, waitFor } from "storybook/test";
+import { ref } from "vue";
+
+import { focusElementBeforeComponent } from "../../../../../.storybook/testing/testing.utils";
+import DatePicker from "../DatePicker.vue";
+
+import {
+  calendarTriggerAccessibleName,
+  expectCalendarGridStructure,
+  expectCalendarWeekdayHeaders,
+  getDropdown,
+  normalizedDateInputValue,
+} from "./DatePicker.stories.util";
+
+const meta = {
+  title: "Composants/DatePicker/DatePicker",
+  component: DatePicker,
+  tags: ["autodocs"],
+  argTypes: {
+    confirmText: {
+      control: "text",
+    },
+    cancelText: {
+      control: "text",
+    },
+  },
+} satisfies Meta<typeof DatePicker>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const formatLongDate = (date: Date | null) =>
+  date ? new Intl.DateTimeFormat(navigator.language, { dateStyle: "long" }).format(date) : "aucune";
+
+const renderWithValue: Story["render"] = (args) => ({
+  components: { DatePicker },
+  setup: () => ({ args, date: ref<Date | null>(null), formatLongDate }),
+  template: `
+    <p style="font-family: Arial, sans-serif">Date sélectionnée: {{ formatLongDate(date) }}</p>
+    <DatePicker v-bind="args" v-model:value="date" />
+  `,
+});
+
+export const Default: Story = {
+  args: {
+    id: "default-datepicker",
+    label: "Date",
+    value: null,
+    assistiveAppearance: "description",
+    assistiveTextLabel: "Assistive text",
+    showAssistiveIcon: true,
+    readonly: false,
+    hasActions: true,
+    required: false,
+    showLabelRequirement: false,
+    hasTodayButton: false,
+    isCompact: false,
+    placeholder: undefined,
+    showResetIcon: false,
+    confirmText: undefined,
+    cancelText: undefined,
+  },
+
+  render: renderWithValue,
+};
+
+export const TodayButton: Story = {
+  args: { ...Default.args, hasTodayButton: true, todayText: "Date du jour" },
+  render: renderWithValue,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: calendarTriggerAccessibleName }));
+    const dropdown = await getDropdown();
+    const menu = within(dropdown);
+    expect(menu.getByRole("button", { name: "Annuler" })).toBeInTheDocument();
+    const todayButton = menu.getByRole("button", { name: "Date du jour" });
+    expect(todayButton).toBeEnabled();
+
+    await userEvent.click(menu.getByRole("button", { name: "Mois précédent" }));
+    await userEvent.click(menu.getByRole("button", { name: /afficher les mois/i }));
+    await waitFor(() => expect(dropdown.querySelector(".month-cell[data-datepicker-active='true']")).toHaveFocus());
+    await userEvent.tab({ shift: true });
+    expect(todayButton).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(menu.getByRole("button", { name: "Année suivante" })).toHaveFocus();
+
+    await userEvent.click(menu.getByRole("button", { name: /afficher les années/i }));
+    await waitFor(() => expect(dropdown.querySelector(".year-cell[data-datepicker-active='true']")).toHaveFocus());
+    await userEvent.tab({ shift: true });
+    expect(todayButton).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(menu.getByRole("button", { name: "Décennie suivante" })).toHaveFocus();
+    await userEvent.tab();
+    expect(todayButton).toHaveFocus();
+
+    const expectTodayFocused = () =>
+      waitFor(() => expect(menu.getByRole("gridcell", { current: "date", selected: true })).toHaveFocus());
+
+    await userEvent.keyboard("{Enter}");
+    await expectTodayFocused();
+
+    await userEvent.tab({ shift: true });
+    expect(todayButton).toHaveFocus();
+    await userEvent.keyboard(" ");
+    await expectTodayFocused();
+
+    await userEvent.click(todayButton);
+    await expectTodayFocused();
+
+    await userEvent.click(menu.getByRole("button", { name: "Confirmer" }));
+    await waitFor(() =>
+      expect(normalizedDateInputValue(canvasElement.querySelector("input"))).toBe(formatDate(new Date())),
+    );
+  },
+};
+
+export const CustomActionTexts: Story = {
+  args: { ...Default.args, cancelText: "Revenir", confirmText: "Appliquer", onCancel: fn(), onValidate: fn() },
+  render: renderWithValue,
+  play: async ({ args, canvasElement }) => {
+    const trigger = within(canvasElement).getByRole("button", { name: calendarTriggerAccessibleName });
+    const input = canvasElement.querySelector("input");
+
+    await userEvent.click(trigger);
+    const dropdown = await getDropdown();
+    await userEvent.click(within(dropdown).getByRole("button", { name: "Revenir" }));
+    await waitFor(() => expect(dropdown).not.toBeInTheDocument());
+    expect(args.onCancel).toHaveBeenCalledTimes(1);
+    expect(args.onValidate).not.toHaveBeenCalled();
+
+    await userEvent.click(trigger);
+    const reopenedMenu = within(await getDropdown());
+    await userEvent.click(reopenedMenu.getByRole("gridcell", { current: "date" }));
+    await userEvent.click(reopenedMenu.getByRole("button", { name: "Appliquer" }));
+    expect(args.onValidate).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(normalizedDateInputValue(input)).toBe(formatDate(new Date())));
+  },
+};
+
+export const EmptyActionTexts: Story = {
+  args: { ...Default.args, cancelText: "", confirmText: "   " },
+  render: renderWithValue,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: calendarTriggerAccessibleName }));
+    const menu = within(await getDropdown());
+    expect(menu.getByRole("button", { name: "Annuler" })).toBeInTheDocument();
+    expect(menu.getByRole("button", { name: "Confirmer" })).toBeInTheDocument();
+  },
+};
+
+export const HiddenActions: Story = {
+  tags: ["!autodocs"],
+  args: { ...CustomActionTexts.args, hasActions: false },
+  render: renderWithValue,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: calendarTriggerAccessibleName }));
+    const menu = within(await getDropdown());
+    expect(menu.queryAllByRole("button", { name: /^(Revenir|Appliquer|Annuler|Confirmer)$/ })).toHaveLength(0);
+  },
+};
+
+export const TodayButtonConstraints: Story = {
+  tags: ["!autodocs"],
+  args: { ...Default.args },
+  render: () => ({
+    components: { DatePicker },
+    setup: () => {
+      const today = new Date();
+      const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+      const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+      return { today, tomorrow, yesterday };
+    },
+    template: `
+      <div>
+        <section data-case="default">
+          <DatePicker id="today-default" label="Date" />
+        </section>
+        <section data-case="min">
+          <DatePicker id="today-min" label="Date" has-today-button :min-date="tomorrow" :default-value="tomorrow" />
+        </section>
+        <section data-case="max">
+          <DatePicker id="today-max" label="Date" has-today-button :max-date="yesterday" :default-value="yesterday" />
+        </section>
+        <section data-case="disabled">
+          <DatePicker
+            id="today-disabled"
+            label="Date"
+            has-today-button
+            :disabled-dates="[today]"
+            :default-value="yesterday"
+          />
+        </section>
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    for (const testCase of ["default", "min", "max", "disabled"]) {
+      const host = canvasElement.querySelector<HTMLElement>(`[data-case="${testCase}"]`)!;
+      await userEvent.click(within(host).getByRole("button", { name: calendarTriggerAccessibleName }));
+      const dropdown = await getDropdown();
+      const menu = within(dropdown);
+      const todayButton = menu.queryByRole("button", { name: "Aujourd'hui" });
+      await waitFor(() => {
+        expect(dropdown.querySelector(".day-cell[data-datepicker-active='true']:not([disabled])")).toHaveFocus();
+      });
+      if (testCase === "default") {
+        expect(todayButton).not.toBeInTheDocument();
+      } else {
+        expect(todayButton).toBeDisabled();
+        const activeCell = dropdown.querySelector<HTMLElement>(
+          ".day-cell[data-datepicker-active='true']:not([disabled])",
+        );
+        await waitFor(() => expect(activeCell).toHaveFocus());
+        await userEvent.tab({ shift: true });
+        expect(menu.getByRole("button", { name: "Année suivante" })).toHaveFocus();
+        await userEvent.tab();
+        expect(activeCell).toHaveFocus();
+      }
+      await userEvent.keyboard(TESTING_ESCAPE_KEY);
+      await waitFor(() => expect(dropdown).not.toBeInTheDocument());
+    }
+  },
+};
+export const Compact: Story = {
+  args: { ...Default.args, isCompact: true },
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("textbox", { name: "Date" });
+    expect(field).toHaveAttribute("placeholder", DATEPICKER_DEFAULT_PLACEHOLDER);
+    expect(field.parentElement?.getBoundingClientRect().height).toBe(24);
+  },
+};
+
+export const Placeholder: Story = {
+  args: { ...Default.args, placeholder: "Choisir une date", showResetIcon: true },
+  render: renderWithValue,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox", { name: "Date" });
+    await userEvent.click(field);
+    expect(field).toHaveAttribute("placeholder", "Choisir une date");
+    await userEvent.keyboard("15");
+    expect(field).not.toHaveAttribute("placeholder");
+    await userEvent.click(canvas.getByRole("button", { name: "Réinitialiser la valeur" }));
+    expect(field).toHaveValue("");
+    expect(field).toHaveAttribute("placeholder", "Choisir une date");
+  },
+};
+
+export const AccessibleDateAnnouncements: Story = {
+  tags: ["!autodocs"],
+  parameters: {
+    a11y: {
+      test: "error",
+      options: {
+        runOnly: { type: "rule", values: ["aria-required-parent", "aria-required-children"] },
+      },
+    },
+  },
+  args: {
+    ...Default.args,
+    value: undefined,
+    defaultValue: new Date(2026, 2, 31),
+    disabledDates: [new Date(2026, 2, 16)],
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: calendarTriggerAccessibleName }));
+    const dropdown = await getDropdown();
+    const menu = within(dropdown);
+    expectCalendarGridStructure(menu.getByRole("grid", { name: "Calendrier" }), 7);
+    const weekdayNames = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+    await waitFor(() => {
+      expectCalendarWeekdayHeaders(menu.getByRole("grid", { name: "Calendrier" }), weekdayNames);
+    });
+    const period = menu.getByRole("status");
+    expect(period).toHaveAttribute("aria-atomic", "true");
+    expect(period).toHaveAttribute("aria-live", "polite");
+    expect(period.childElementCount).toBe(0);
+    expect(period.closest("button")).toBeNull();
+    expect(menu.getByRole("button", { name: "Mars 2026, afficher les mois" }).closest("[aria-live]")).toBeNull();
+    expect(period).toHaveTextContent(/^Mars 2026$/);
+    const sundayCell = menu.getByRole("gridcell", { name: "dimanche 15 mars 2026" });
+    expect(within(sundayCell).getByText("15")).toBeInTheDocument();
+    expect(within(sundayCell).getByText("dimanche 15 mars 2026")).not.toHaveAttribute("aria-hidden", "true");
+    expect(menu.getByRole("gridcell", { name: "lundi 16 mars 2026" })).toBeDisabled();
+    expect(within(menu.getByRole("gridcell", { name: "lundi 23 février 2026" })).getByText("23")).toBeInTheDocument();
+    expect(within(menu.getByRole("gridcell", { name: "mercredi 1 avril 2026" })).getByText("1")).toBeInTheDocument();
+    await waitFor(() => {
+      for (const cell of menu.getAllByRole("gridcell")) {
+        const dayNumber = within(cell).getByText(/^\d+$/);
+        expect(dayNumber).toBeVisible();
+        expect(dayNumber).toHaveAttribute("aria-hidden", "true");
+        expect(cell).not.toHaveAttribute("aria-hidden", "true");
+        expect(cell).not.toHaveAttribute("aria-label");
+      }
+    });
+    await waitFor(() => {
+      expect(menu.getByRole("gridcell", { name: "mardi 31 mars 2026", selected: true })).toHaveFocus();
+    });
+
+    await userEvent.keyboard(TESTING_ARROW_RIGHT_KEY);
+    await waitFor(() => {
+      expect(menu.getByRole("gridcell", { name: "mercredi 1 avril 2026" })).toHaveFocus();
+      expect(period).toHaveTextContent("Avril 2026");
+    });
+    expect(menu.getByRole("gridcell", { name: "mardi 31 mars 2026", selected: true })).toBeInTheDocument();
+    await userEvent.keyboard(TESTING_ARROW_LEFT_KEY);
+    await waitFor(() => {
+      expect(menu.getByRole("gridcell", { name: "mardi 31 mars 2026" })).toHaveFocus();
+      expect(period).toHaveTextContent("Mars 2026");
+    });
+
+    await userEvent.click(menu.getByRole("button", { name: "Mois suivant" }));
+    await waitFor(() => expect(period).toHaveTextContent(/^Avril 2026$/));
+    expect(menu.getByRole("button", { name: "Avril 2026, afficher les mois" }).closest("[aria-live]")).toBeNull();
+    await userEvent.click(menu.getByRole("button", { name: "Année suivante" }));
+    await waitFor(() => expect(period).toHaveTextContent("Avril 2027"));
+    await userEvent.click(menu.getByRole("button", { name: "Année précédente" }));
+    await waitFor(() => expect(period).toHaveTextContent("Avril 2026"));
+    await userEvent.click(menu.getByRole("button", { name: "Mois précédent" }));
+    await waitFor(() => expect(period).toHaveTextContent("Mars 2026"));
+
+    await userEvent.click(menu.getByRole("button", { name: "Mars 2026, afficher les mois" }));
+    await waitFor(() => expect(period).toHaveTextContent(/^2026$/));
+    expectCalendarGridStructure(menu.getByRole("grid", { name: "Mois" }), 3);
+    await userEvent.click(menu.getByRole("button", { name: "Année suivante" }));
+    await waitFor(() => expect(period).toHaveTextContent(/^2027$/));
+    await userEvent.click(menu.getByRole("button", { name: "Année précédente" }));
+    await waitFor(() => expect(period).toHaveTextContent(/^2026$/));
+    menu.getByRole("gridcell", { name: "mars" }).focus();
+    expect(menu.getByRole("gridcell", { name: "mars" })).toHaveFocus();
+    for (const month of ["février", "janvier", "décembre"]) {
+      await userEvent.keyboard(TESTING_ARROW_LEFT_KEY);
+      await waitFor(() => expect(menu.getByRole("gridcell", { name: month })).toHaveFocus());
+    }
+    expect(period).toHaveTextContent(/^2025$/);
+
+    await userEvent.click(menu.getByRole("button", { name: "2025, afficher les années" }));
+    await waitFor(() => expect(period).toHaveTextContent("2020 – 2030"));
+    expectCalendarGridStructure(menu.getByRole("grid", { name: "Années" }), 3);
+    await userEvent.click(menu.getByRole("button", { name: "Décennie suivante" }));
+    await waitFor(() => expect(period).toHaveTextContent("2030 – 2040"));
+    await userEvent.click(menu.getByRole("button", { name: "Décennie précédente" }));
+    await waitFor(() => expect(period).toHaveTextContent("2020 – 2030"));
+    menu.getByRole("gridcell", { name: "2025" }).focus();
+    for (let year = 2024; year >= 2019; year--) {
+      await userEvent.keyboard(TESTING_ARROW_LEFT_KEY);
+      await waitFor(() => expect(menu.getByRole("gridcell", { name: String(year) })).toHaveFocus());
+    }
+    expect(period).toHaveTextContent("2010 – 2020");
+    expect(dropdown.querySelector('[aria-live="polite"]')).toBe(period);
+    await userEvent.click(menu.getByRole("gridcell", { name: "2019" }));
+    await userEvent.click(menu.getByRole("gridcell", { name: "mars" }));
+    await waitFor(() => {
+      const grid = menu.getByRole("grid", { name: "Calendrier" });
+      expectCalendarGridStructure(grid, 7);
+      expectCalendarWeekdayHeaders(grid, weekdayNames);
+    });
+  },
+};
+
+export const Disabled: Story = {
+  args: { ...Default.args, disabled: true },
+};
+
+export const Error: Story = {
+  args: { ...Default.args, isError: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    expect(canvas.getByRole("textbox")).toHaveAttribute("aria-describedby", "default-datepicker-assistive-text");
+  },
+};
+
+export const UncontrolledDefaultValue: Story = {
+  args: {
+    ...Default.args,
+    value: undefined,
+  },
+  render: (args) => ({
+    components: { DatePicker },
+    setup: () => ({ args: { ...args, value: undefined }, defaultValue: new Date(2026, 5, 15) }),
+    template: `<DatePicker v-bind="args" :default-value="defaultValue" />`,
+  }),
+};
+
+export const TypingDate: Story = {
+  tags: ["!autodocs"],
+  args: { ...Default.args, value: null },
+
+  render: renderWithValue,
+
+  play: async ({ canvasElement }) => {
+    focusElementBeforeComponent();
+    await userEvent.tab();
+    for (const digit of "15062023") {
+      await userEvent.keyboard(digit);
+    }
+
+    const input = canvasElement.querySelector("input");
+
+    expect(normalizedDateInputValue(input)).toBe("15/06/2023");
+
+    await userEvent.keyboard(TESTING_ARROW_DOWN_KEY);
+    expect(normalizedDateInputValue(input)).toBe("15/06/2022");
+
+    await userEvent.keyboard(TESTING_ARROW_UP_KEY);
+    expect(normalizedDateInputValue(input)).toBe("15/06/2023");
+
+    await userEvent.keyboard(TESTING_ARROW_LEFT_KEY);
+    await userEvent.keyboard(TESTING_ARROW_UP_KEY);
+    expect(normalizedDateInputValue(input)).toBe("15/07/2023");
+
+    await userEvent.keyboard(TESTING_ARROW_LEFT_KEY);
+    await userEvent.keyboard(TESTING_ARROW_UP_KEY);
+    expect(normalizedDateInputValue(input)).toBe("16/07/2023");
+
+    await userEvent.keyboard(TESTING_ARROW_RIGHT_KEY);
+    await userEvent.keyboard(TESTING_ARROW_DOWN_KEY);
+    await userEvent.keyboard(TESTING_ARROW_DOWN_KEY);
+    expect(normalizedDateInputValue(input)).toBe("16/05/2023");
+  },
+};
+
+export const ControlledPropUpdate: Story = {
+  args: { ...Default.args, value: null },
+  render: (args) => ({
+    components: { DatePicker },
+    setup: () => ({ args, date: ref<Date | null>(new Date(2026, 5, 10)), otherDate: new Date(2026, 5, 22) }),
+    template: `
+      <div style="display: flex; gap: 8px">
+        <button @click="date = otherDate">Set to 22/06/2026</button>
+        <button @click="date = null">Clear</button>
+      </div>
+      <DatePicker v-bind="args" v-model:value="date" />
+    `,
+  }),
+};
+
+export const WithAction: Story = {
+  tags: ["skip-ci", "!autodocs"],
+  args: {
+    ...Default.args,
+    value: null,
+    hasActions: true,
+  },
+
+  render: renderWithValue,
+
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const calendarButton = canvas.getByRole("button", { name: calendarTriggerAccessibleName });
+    await userEvent.click(calendarButton);
+
+    let dropdown = await getDropdown();
+    let datePickerDialog = dropdown.querySelector("[role='dialog']");
+    expect(datePickerDialog).toBeInTheDocument();
+
+    const dayButtons = dropdown.querySelectorAll(".day-cell");
+    expect(dayButtons.length).toBeGreaterThan(0);
+
+    await userEvent.click(dayButtons[10] as HTMLElement);
+    await userEvent.click(within(dropdown).getByRole("button", { name: /confirmer/i }));
+
+    await waitFor(() => {
+      expect(datePickerDialog).not.toBeInTheDocument();
+    });
+
+    await userEvent.click(calendarButton);
+    dropdown = await getDropdown();
+    datePickerDialog = dropdown.querySelector("[role='dialog']");
+    expect(datePickerDialog).toBeInTheDocument();
+
+    const activeDayButton = dropdown.querySelector(".day-cell[data-datepicker-active='true']");
+    expect(activeDayButton).toBeInTheDocument();
+    expect(activeDayButton).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+  },
+};
+
+export const TabNavigationSkipsDisabled: Story = {
+  tags: ["!autodocs"],
+  args: {
+    ...Default.args,
+    value: new Date(new Date().getFullYear() + 1, 5, 15),
+    minDate: new Date(new Date().getFullYear() + 1, 0, 1),
+    hasTodayButton: true,
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: calendarTriggerAccessibleName }));
+    const dropdown = await getDropdown();
+    const menu = within(dropdown);
+    const activeCell = menu.getByRole("gridcell", { selected: true });
+    const nextYear = menu.getByRole("button", { name: /^année suivante$/i });
+    expect(menu.getByRole("button", { name: "Aujourd'hui" })).toBeDisabled();
+    await waitFor(() => expect(activeCell).toHaveFocus());
+
+    await userEvent.tab({ shift: true });
+    await waitFor(() => expect(nextYear).toHaveFocus());
+    await userEvent.tab();
+    await waitFor(() => expect(activeCell).toHaveFocus());
+  },
+};
+
+export const TabNavigation: Story = {
+  tags: ["skip-ci", "!autodocs"],
+  args: {
+    ...Default.args,
+    value: null,
+    hasActions: true,
+  },
+
+  render: renderWithValue,
+
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const calendarButton = canvas.getByRole("button", { name: calendarTriggerAccessibleName });
+    await userEvent.click(calendarButton);
+
+    let dropdown = await getDropdown();
+
+    await userEvent.tab();
+    await waitFor(() => {
+      expect(within(dropdown).getByRole("button", { name: /^annuler$/i })).toHaveFocus();
+    });
+    await userEvent.tab();
+    await waitFor(() => {
+      expect(within(dropdown).getByRole("button", { name: /^confirmer$/i })).toHaveFocus();
+    });
+    await userEvent.tab();
+    await waitFor(() => {
+      expect(within(dropdown).getByRole("button", { name: /année précédente/i })).toHaveFocus();
+    });
+
+    const menuDropdown = within(dropdown);
+    expect(menuDropdown.getByRole("button", { name: /année précédente/i })).toBeInTheDocument();
+    expect(menuDropdown.getByRole("button", { name: /mois précédent/i })).toBeInTheDocument();
+    expect(menuDropdown.getByRole("button", { name: /mois suivant/i })).toBeInTheDocument();
+    expect(menuDropdown.getByRole("button", { name: /année suivante/i })).toBeInTheDocument();
+
+    const dayHeaderLabel = dropdown.querySelector('[data-datepicker-tab="month-label"]') as HTMLButtonElement | null;
+    expect(dayHeaderLabel).toBeTruthy();
+    await userEvent.click(dayHeaderLabel!);
+
+    await waitFor(() => {
+      expect(dropdown.querySelector(".rte-datepicker-month-grid")).toBeInTheDocument();
+    });
+
+    expect(dropdown.querySelector(".rte-datepicker-day-grid")).not.toBeInTheDocument();
+    expect(menuDropdown.queryAllByRole("button", { name: /année précédente/i })).toHaveLength(1);
+    expect(menuDropdown.queryAllByRole("button", { name: /année suivante/i })).toHaveLength(1);
+    expect(menuDropdown.queryByRole("button", { name: /mois précédent/i })).not.toBeInTheDocument();
+    expect(menuDropdown.queryByRole("button", { name: /mois suivant/i })).not.toBeInTheDocument();
+    const yearHeaderLabel = dropdown.querySelector('[data-datepicker-tab="month-label"]') as HTMLButtonElement | null;
+    expect(yearHeaderLabel).toBeTruthy();
+    await userEvent.click(yearHeaderLabel!);
+    await waitFor(() => {
+      expect(dropdown.querySelector(".rte-datepicker-year-grid")).toBeInTheDocument();
+    });
+    expect(dropdown.querySelector(".rte-datepicker-month-grid")).not.toBeInTheDocument();
+    expect(menuDropdown.getByText("Sélectionner une année")).toBeInTheDocument();
+    expect(menuDropdown.getByRole("button", { name: /décennie précédente/i })).toBeInTheDocument();
+    expect(menuDropdown.getByRole("button", { name: /décennie suivante/i })).toBeInTheDocument();
+    expect(dropdown.querySelector(".month-label-static")).toBeInTheDocument();
+    expect(dropdown.querySelector('[data-datepicker-tab="month-label"]')).not.toBeInTheDocument();
+    expect(dropdown.querySelectorAll(".year-cell").length).toBe(11);
+
+    await userEvent.keyboard(TESTING_ESCAPE_KEY);
+
+    await waitFor(() => {
+      expect(dropdown).not.toBeInTheDocument();
+      expect(calendarButton).toHaveFocus();
+    });
+
+    await userEvent.click(calendarButton);
+
+    dropdown = await getDropdown();
+
+    await waitFor(() => {
+      const active = dropdown.querySelector('.day-cell[data-datepicker-active="true"]') as HTMLButtonElement | null;
+      expect(active).toBeInTheDocument();
+      expect(active).toHaveFocus();
+    });
+
+    const activeDayButton = dropdown.querySelector(
+      '.day-cell[data-datepicker-active="true"]',
+    ) as HTMLButtonElement | null;
+    await userEvent.tab();
+    const cancelButton = within(dropdown).getByRole("button", { name: /^annuler$/i });
+    expect(cancelButton).toHaveFocus();
+    await userEvent.keyboard(TESTING_ARROW_DOWN_KEY);
+    expect(cancelButton).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    expect(activeDayButton).toHaveFocus();
+    await userEvent.keyboard(TESTING_ARROW_RIGHT_KEY);
+    await waitFor(() => {
+      const nextActive = dropdown.querySelector('.day-cell[data-datepicker-active="true"]') as HTMLButtonElement | null;
+      expect(nextActive).toBeInTheDocument();
+      expect(nextActive).toHaveFocus();
+      expect(nextActive).not.toBe(activeDayButton);
+    });
+
+    await userEvent.keyboard(TESTING_ESCAPE_KEY);
+
+    await waitFor(() => {
+      expect(dropdown).not.toBeInTheDocument();
+      expect(calendarButton).toHaveFocus();
+    });
+
+    await userEvent.click(calendarButton);
+
+    dropdown = await getDropdown();
+
+    const monthHeaderButton = dropdown.querySelector('[data-datepicker-tab="month-label"]') as HTMLButtonElement | null;
+    expect(monthHeaderButton).toBeTruthy();
+    await userEvent.click(monthHeaderButton!);
+    await waitFor(() => {
+      expect(dropdown.querySelector(".rte-datepicker-month-grid")).toBeInTheDocument();
+    });
+    const activeMonthCell = dropdown.querySelector(
+      ".month-cell[data-datepicker-active='true']:not([disabled])",
+    ) as HTMLButtonElement | null;
+    expect(activeMonthCell).toBeTruthy();
+    await waitFor(() => {
+      expect(activeMonthCell).toHaveFocus();
+    });
+    await userEvent.tab();
+    await waitFor(() => {
+      expect(within(dropdown).getByRole("button", { name: /^annuler$/i })).toHaveFocus();
+    });
+    await userEvent.tab({ shift: true });
+    expect(activeMonthCell).toHaveFocus();
+    const nextYearNav = within(dropdown).getByRole("button", { name: /année suivante/i });
+    await userEvent.tab({ shift: true });
+    expect(nextYearNav).toHaveFocus();
+    await userEvent.tab();
+    expect(activeMonthCell).toHaveFocus();
+  },
+};
+
+export const WithMinMax: Story = {
+  tags: ["!autodocs"],
+  args: {
+    ...Default.args,
+    value: null,
+    minDate: new Date(2020, 0, 1),
+    maxDate: new Date(2024, 7, 25),
+    hasActions: true,
+  },
+
+  render: renderWithValue,
+
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const calendarButton = canvas.getByRole("button", { name: calendarTriggerAccessibleName });
+    calendarButton.focus();
+
+    const input = canvasElement.querySelector("input");
+    await userEvent.click(canvas.getByRole("textbox"));
+    await userEvent.keyboard("03012020");
+    await waitFor(() => expect(normalizedDateInputValue(input)).toBe("03/01/2020"));
+
+    await userEvent.click(calendarButton);
+
+    let dropdown = await getDropdown();
+    let datePickerDialog = dropdown.querySelector("[role='dialog']");
+    expect(datePickerDialog).toBeInTheDocument();
+
+    await waitFor(() => {
+      const active = dropdown.querySelector('.day-cell[data-datepicker-active="true"]') as HTMLButtonElement | null;
+      expect(active).toBeInTheDocument();
+      expect(active).toHaveFocus();
+    });
+
+    const disabledDayCells = dropdown.querySelectorAll(".day-cell[disabled]");
+    expect(disabledDayCells.length).toBe(2);
+
+    await userEvent.keyboard(TESTING_ESCAPE_KEY);
+
+    await waitFor(() => {
+      expect(datePickerDialog).not.toBeInTheDocument();
+      expect(calendarButton).toHaveFocus();
+    });
+
+    await userEvent.tab({ shift: true });
+    await userEvent.keyboard(TESTING_BACKSPACE_KEY);
+    await userEvent.keyboard(TESTING_ARROW_LEFT_KEY);
+    await userEvent.keyboard(TESTING_BACKSPACE_KEY);
+    await userEvent.keyboard(TESTING_ARROW_LEFT_KEY);
+    await userEvent.keyboard(TESTING_BACKSPACE_KEY);
+    for (const digit of "20082024") {
+      await userEvent.keyboard(digit);
+    }
+    await userEvent.click(calendarButton);
+
+    dropdown = await getDropdown();
+    datePickerDialog = dropdown.querySelector("[role='dialog']");
+    expect(datePickerDialog).toBeInTheDocument();
+
+    await waitFor(() => {
+      const active = dropdown.querySelector('.day-cell[data-datepicker-active="true"]') as HTMLButtonElement | null;
+      expect(active).toBeInTheDocument();
+      expect(active).toHaveFocus();
+    });
+
+    const disabledDayCellsEnd = dropdown.querySelectorAll(".day-cell[disabled]");
+    expect(disabledDayCellsEnd.length).toBe(7);
+
+    await userEvent.keyboard(TESTING_ESCAPE_KEY);
+
+    await waitFor(() => {
+      expect(datePickerDialog).not.toBeInTheDocument();
+      expect(calendarButton).toHaveFocus();
+    });
+  },
+};
+
+export const DisabledDates: Story = {
+  tags: ["!autodocs"],
+  args: {
+    ...Default.args,
+    value: null,
+    disabledDates: [new Date(2023, 5, 15), new Date(2023, 5, 20)],
+    hasActions: true,
+  },
+
+  render: renderWithValue,
+
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const calendarButton = canvas.getByRole("button", { name: calendarTriggerAccessibleName });
+    calendarButton.focus();
+    const input = canvasElement.querySelector("input");
+    await userEvent.click(canvas.getByRole("textbox"));
+    await userEvent.keyboard("14062023");
+    await waitFor(() => expect(normalizedDateInputValue(input)).toBe("14/06/2023"));
+    await userEvent.click(calendarButton);
+
+    const dropdown = await getDropdown();
+    const datePickerDialog = dropdown.querySelector("[role='dialog']");
+    expect(datePickerDialog).toBeInTheDocument();
+
+    await waitFor(() => {
+      const active = dropdown.querySelector('.day-cell[data-datepicker-active="true"]') as HTMLButtonElement | null;
+      expect(active).toBeInTheDocument();
+      expect(active).toHaveFocus();
+    });
+
+    const disabledDayCells = dropdown.querySelectorAll(".day-cell[disabled]");
+    expect(disabledDayCells.length).toBe(2);
+  },
+};
+
+export const FieldEditing: Story = {
+  tags: ["!autodocs"],
+  args: { ...Default.args, "onUpdate:value": fn() },
+  render: (args) => ({
+    components: { DatePicker },
+    setup: () => ({ args, date: ref<Date | null>(new Date(2024, 1, 29)) }),
+    template: `
+      <button @click="date = null">Effacer</button>
+      <DatePicker v-bind="args" v-model:value="date" />
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole<HTMLInputElement>("textbox", { name: "Date" });
+    field.focus();
+
+    // The other numbers are kept while one of them is missing.
+    await userEvent.keyboard(TESTING_BACKSPACE_KEY);
+    await expect(field).toHaveValue("jj / 02 / 2024");
+    await userEvent.keyboard("a4");
+    await expect(field).toHaveValue("04 / 02 / 2024");
+
+    // A day above 3 needs no second digit.
+    await userEvent.keyboard("7");
+    await expect(field).toHaveValue("04 / 07 / 2024");
+    await userEvent.keyboard("2025");
+    await expect(field).toHaveValue("04 / 07 / 2025");
+
+    // 31/02 does not exist.
+    await userEvent.keyboard(`${TESTING_ARROW_LEFT_KEY}2${TESTING_ARROW_LEFT_KEY}${TESTING_ARROW_LEFT_KEY}31`);
+    await expect(field).toHaveValue("31 / 02 / 2025");
+    await expect(canvas.getByRole("button", { name: "Ouvrir le calendrier" })).toBeVisible();
+
+    await userEvent.keyboard("06");
+    await userEvent.keyboard(`${TESTING_ARROW_LEFT_KEY}${TESTING_ARROW_LEFT_KEY}30`);
+    await expect(canvas.getByRole("button", { name: "Changer la date, 30/06/2025" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Effacer" }));
+    await waitFor(() => expect(field).toHaveValue(""));
+  },
+};
+
+export const CanceledSelection: Story = {
+  tags: ["!autodocs"],
+  args: { ...Default.args, onCancel: fn(), onValidate: fn() },
+  render: (args) => ({
+    components: { DatePicker },
+    setup: () => ({ args, date: ref<Date | null>(new Date(2026, 0, 31)) }),
+    template: `<DatePicker v-bind="args" v-model:value="date" /><p>{{ date.getMonth() + 1 }}</p>`,
+  }),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox", { name: "Date" });
+    const trigger = canvas.getByRole("button", { name: calendarTriggerAccessibleName });
+
+    await userEvent.click(trigger);
+    let dropdown = await getDropdown();
+    // The selected day follows the month, and comes back after a shorter one.
+    await userEvent.click(within(dropdown).getByRole("button", { name: "Mois suivant" }));
+    await expect(field).toHaveValue("28 / 02 / 2026");
+    await userEvent.click(within(dropdown).getByRole("button", { name: "Mois suivant" }));
+    await expect(field).toHaveValue("31 / 03 / 2026");
+    await userEvent.keyboard(TESTING_ESCAPE_KEY);
+    await waitFor(() => expect(dropdown).not.toBeInTheDocument());
+    await expect(field).toHaveValue("31 / 01 / 2026");
+    await expect(trigger).toHaveFocus();
+    await expect(args.onCancel).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(trigger);
+    dropdown = await getDropdown();
+    await userEvent.click(within(dropdown).getByRole("gridcell", { name: "jeudi 15 janvier 2026" }));
+    await expect(field).toHaveValue("15 / 01 / 2026");
+    await userEvent.click(canvas.getByText("1"));
+    await waitFor(() => expect(dropdown).not.toBeInTheDocument());
+    await expect(field).toHaveValue("31 / 01 / 2026");
+    await expect(args.onValidate).not.toHaveBeenCalled();
+  },
+};
+
+export const ClearsDateOnDisable: Story = {
+  tags: ["!autodocs"],
+  args: { ...Default.args },
+  render: (args) => ({
+    components: { DatePicker },
+    setup: () => ({ args, date: ref<Date | null>(new Date(2026, 0, 31)), disabled: ref(false) }),
+    template: `
+      <button @click="disabled = !disabled">Basculer la désactivation</button>
+      <DatePicker v-bind="args" v-model:value="date" :disabled="disabled" />
+      <p>{{ date === null ? "Vide" : "Renseignée" }}</p>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const toggle = canvas.getByRole("button", { name: "Basculer la désactivation" });
+    await userEvent.click(toggle);
+    await expect(canvas.getByRole("textbox")).toBeDisabled();
+    await expect(canvas.getByText("Vide")).toBeVisible();
+    await userEvent.click(toggle);
+    await expect(canvas.getByRole("textbox")).toHaveValue("");
+  },
+};
+
+export const KeyboardSkipsDisabledDays: Story = {
+  tags: ["!autodocs"],
+  args: {
+    ...Default.args,
+    maxDate: new Date(2026, 1, 20),
+    disabledDates: [new Date(2026, 0, 31), new Date(2026, 1, 1), new Date(2026, 1, 2)],
+  },
+  render: (args) => ({
+    components: { DatePicker },
+    setup: () => ({ args: { ...args, value: undefined }, defaultValue: new Date(2026, 0, 30) }),
+    template: `<DatePicker v-bind="args" :default-value="defaultValue" />`,
+  }),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: calendarTriggerAccessibleName }));
+    const menu = within(await getDropdown());
+    await waitFor(() => expect(menu.getByRole("gridcell", { name: "vendredi 30 janvier 2026" })).toHaveFocus());
+    await userEvent.keyboard(TESTING_ARROW_RIGHT_KEY);
+    await waitFor(() => expect(menu.getByRole("gridcell", { name: "mardi 3 février 2026" })).toHaveFocus());
+    await userEvent.keyboard(TESTING_ARROW_DOWN_KEY.repeat(4));
+    await expect(menu.getByRole("gridcell", { name: "mardi 17 février 2026" })).toHaveFocus();
+  },
+};

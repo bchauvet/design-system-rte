@@ -27,6 +27,9 @@ import Loader from "./components/loader/Loader.vue";
 import Modal from "./components/modal/Modal.vue";
 import NumberInput from "./components/numberInput/NumberInput.vue";
 import Pagination from "./components/pagination/Pagination.vue";
+import DatePicker from "./components/pickers/datepicker/DatePicker.vue";
+import DateRangePicker from "./components/pickers/daterangepicker/DateRangePicker.vue";
+import TimePicker from "./components/pickers/timepicker/TimePicker.vue";
 import Popover from "./components/popover/Popover.vue";
 import RadioButton from "./components/radioButton/RadioButton.vue";
 import RadioButtonGroup from "./components/radioButtonGroup/RadioButtonGroup.vue";
@@ -60,6 +63,8 @@ export {
   Checkbox,
   CheckboxGroup,
   Chip,
+  DatePicker,
+  DateRangePicker,
   Divider,
   Drawer,
   Dropdown,
@@ -93,6 +98,7 @@ export {
   Tag,
   Textarea,
   TextInput,
+  TimePicker,
   Toast,
   ToastQueueProvider,
   Tooltip,
