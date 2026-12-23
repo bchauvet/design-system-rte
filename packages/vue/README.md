@@ -1,6 +1,6 @@
 # Luciole — Vue
 
-> **Work in progress.** This package is not published on npm yet. `Icon`, `Badge` and `Button` are available.
+> **Work in progress.** This package is not published on npm yet. Available: `Avatar`, `Badge`, `Button`, `Card`, `Checkbox`, `Chip`, `Divider`, `Grid`, `Icon`, `Link`, `Loader`, `Pagination`, `Stepper`, `Switch`, `Tag` and `NavigationProvider`.
 
 ### Setup
 
@@ -45,6 +45,7 @@
 
 - Props use the interfaces and the names of `@design-system-rte/core`. React callbacks become events, `children` becomes the default slot.
 - Vue turns a missing boolean prop into `false`. When a component must know that a boolean was not provided (controlled / uncontrolled state), give it an explicit `undefined` default.
+- Values bind with `v-model:<prop>`, such as `v-model:checked` or `v-model:active-page`.
 - Each component keeps the React folder name, with its `.vue`, `.module.scss`, `docs/` and `stories/`.
 - Differences with React are listed in the `docs/Limitation.md` of the component.
 

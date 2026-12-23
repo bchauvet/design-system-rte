@@ -14,7 +14,7 @@ export default defineConfig({
   plugins: [
     vue(),
     dts({
-      include: ["src/index.ts", "src/styles.d.ts", "src/components"],
+      include: ["src"],
       exclude: ["**/stories/**", "**/*.stories.*"],
       insertTypesEntry: true,
       // Keeps the package name instead of a relative path to the core sources.

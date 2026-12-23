@@ -1,0 +1,1 @@
+- Sans `imgSrc` en `layout="image"`, ou avec des initiales absentes ou trop longues, l'avatar ne s'affiche pas et un avertissement est signalé dans la console.

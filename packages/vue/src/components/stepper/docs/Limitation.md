@@ -1,0 +1,3 @@
+- En dehors de 2 à 7 étapes, le stepper ne s'affiche pas et un avertissement est signalé dans la console.
+- Les noms longs sont tronqués.
+- Seules l'étape active et les étapes cliquables reçoivent le focus. Les flèches passent d'une étape à l'autre, Tab sort du stepper.
