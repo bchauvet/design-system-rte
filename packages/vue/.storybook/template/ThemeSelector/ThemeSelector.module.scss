@@ -1,0 +1,19 @@
+.theme-selector {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px;
+  background-color: var(--background-neutral-subtle-default);
+  border-bottom: 1px solid var(--border-divider);
+  color: var(--content-primary);
+  font-family: "Arial";
+
+  &__field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+}

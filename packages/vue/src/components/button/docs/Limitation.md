@@ -1,0 +1,3 @@
+- Pour afficher un bouton contenant uniquement une icône, utiliser le composant `IconButton`.
+- Seuls `badgeContent="number"` et `badgeContent="icon"` affichent un badge ; `"empty"` est sans effet.
+- Lorsqu'un badge apparaît ou disparaît, l'élément `<button>` est recréé, comme en React : il perd le focus s'il l'avait.

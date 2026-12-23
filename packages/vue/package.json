@@ -1,0 +1,88 @@
+{
+  "name": "@design-system-rte/vue",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "module": "./dist/vue-package.js",
+  "main": "./dist/vue-package.js",
+  "types": "./dist/index.d.ts",
+  "style": "./dist/style.css",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/vue-package.js"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "npm run type-check && vite build",
+    "type-check": "vue-tsc --build",
+    "generate-icons": "node ./scripts/generate-icon-map.js",
+    "check:styles": "node ./scripts/sync-styles.js",
+    "sync:styles": "node ./scripts/sync-styles.js --write",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write 'src/**/*.{ts,js,vue}'",
+    "storybook": "storybook dev -p 7009",
+    "build-storybook": "storybook build -o ../design-docs/storybook-static/vue",
+    "test:ci": "npx playwright install && npx start-server-and-test storybook http://localhost:7009 test",
+    "test": "test-storybook --url http://localhost:7009 --failOnConsole --maxWorkers=2 --testTimeout=60000 --excludeTags skip-ci",
+    "test:watch": "test-storybook --url http://localhost:7009 --watch",
+    "prepublishOnly": "npm run generate-icons && npm run build"
+  },
+  "description": "Vue components for Luciole (RTE Design System)",
+  "keywords": [
+    "design-system",
+    "vue",
+    "components",
+    "ui",
+    "rte",
+    "storybook",
+    "accessibility"
+  ],
+  "author": "RTE",
+  "license": "Apache-2.0",
+  "homepage": "https://zeroheight.com/687a5ae28",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rte-france/design-system-rte.git",
+    "directory": "packages/vue"
+  },
+  "bugs": {
+    "url": "https://zeroheight.com/687a5ae28/p/5173b5-contribuer/b/65c380"
+  },
+  "dependencies": {
+    "@design-system-rte/core": "~2.1.0",
+    "sass": "^1.85.1"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "^9.1.21",
+    "@storybook/addon-docs": "^9.1.21",
+    "@storybook/test-runner": "^0.23.0",
+    "@storybook/vue3-vite": "^9.1.21",
+    "@types/node": "^22.13.9",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "eslint-plugin-vue": "^10.0.0",
+    "sass-embedded": "^1.88.0",
+    "storybook": "^9.1.21",
+    "typescript": "~5.7.2",
+    "typescript-eslint": "^8.54.0",
+    "vite": "^6.2.1",
+    "vite-plugin-dts": "^4.5.3",
+    "vue": "^3.5.0",
+    "vue-eslint-parser": "^10.0.0",
+    "vue-tsc": "^3.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

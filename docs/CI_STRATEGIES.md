@@ -2,7 +2,7 @@
 
 This repo is a multi-package design system:
 - `packages/core` is the shared foundation.
-- `packages/react` and `packages/angular` build on top of `core`.
+- `packages/react`, `packages/angular` and `packages/vue` build on top of `core`.
 
 The CI is designed to be **safe by default** while avoiding wasted time by running only what is relevant to a change.
 
@@ -12,9 +12,10 @@ Every CI run starts by deciding which package(s) are affected by the diff.
 
 ### Rules
 
-- **If `packages/core/**` changes** → affected: `core`, `react`, `angular`
+- **If `packages/core/**` changes** → affected: `core`, `react`, `angular`, `vue`
 - **If `packages/react/**` changes** → affected: `core`, `react`
 - **If `packages/angular/**` (or `packages/angular/projects/ds-rte-lib/**`) changes** → affected: `core`, `angular`
+- **If `packages/vue/**` changes** → affected: `core`, `vue`
 - **Otherwise** (docs, markdown, etc.) → affected: `core` only (minimal lane)
 
 Why `core` is always included: it is the shared dependency and must keep building.
@@ -28,7 +29,12 @@ For a normal PR targeting `main`:
 - Run package checks only for affected packages
   - React jobs only when React is affected
   - Angular jobs only when Angular is affected
+  - Vue jobs only when Vue is affected
 - Heavy jobs (example: Sonar) run only outside of hotfix / changeset-release modes
+
+### Vue styles
+
+The stylesheets of `packages/vue` are copies of the React ones. `quality-vue` reports the files that differ, without failing the job. Run `npm run sync:styles` in `packages/vue` to copy them again.
 
 ## Hotfix mode (`hotfix/*`)
 
@@ -46,6 +52,7 @@ In hotfix mode the CI keeps a minimal safety baseline:
 And **skips the heavy/slow package quality lanes**:
 - Skip `quality-react`
 - Skip `quality-angular`
+- Skip `quality-vue`
 - Skip Sonar/deep scans
 
 The goal is to validate that the repo still builds coherently (especially `core`) while reducing turnaround time.
@@ -63,7 +70,7 @@ These PRs typically:
 For PRs whose **head branch** starts with `changeset-release/`, CI runs a **minimal lane**:
 - Install dependencies
 - Build `core`
-- Skip React/Angular build/test/quality jobs
+- Skip React/Angular/Vue build/test/quality jobs
 - Skip heavy scanning jobs (Sonar, etc.)
 
 This keeps the PR mergeable without spending full CI time on changes that do not affect runtime code.
@@ -87,6 +94,7 @@ Developers decide:
 - **Need a fast hotfix** → branch `hotfix/*`
 - **Working on React-only change** → normal branch; CI runs React lane only
 - **Working on Angular-only change** → normal branch; CI runs Angular lane only
-- **Changing `core`** → CI runs both React + Angular lanes (because both depend on core)
+- **Working on Vue-only change** → normal branch; CI runs Vue lane only
+- **Changing `core`** → CI runs the React, Angular and Vue lanes (because they all depend on core)
 - **Reviewing a changeset release PR** → `changeset-release/*` minimal lane
 

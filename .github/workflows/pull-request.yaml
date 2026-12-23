@@ -15,6 +15,7 @@ jobs:
       core: ${{ steps.detect.outputs.core }}
       react: ${{ steps.detect.outputs.react }}
       angular: ${{ steps.detect.outputs.angular }}
+      vue: ${{ steps.detect.outputs.vue }}
       isHotfix: ${{ steps.detect.outputs.isHotfix }}
       isChangesetRelease: ${{ steps.detect.outputs.isChangesetRelease }}
     steps:
@@ -52,6 +53,7 @@ jobs:
           coreChanged="false"
           reactChanged="false"
           angularChanged="false"
+          vueChanged="false"
 
           if echo "$changedFiles" | grep -qE '^packages/core/'; then
             coreChanged="true"
@@ -62,22 +64,28 @@ jobs:
           if echo "$changedFiles" | grep -qE '^packages/angular/'; then
             angularChanged="true"
           fi
+          if echo "$changedFiles" | grep -qE '^packages/vue/'; then
+            vueChanged="true"
+          fi
 
           core="$coreChanged"
           react="$reactChanged"
           angular="$angularChanged"
+          vue="$vueChanged"
 
           if [[ "$coreChanged" == "true" ]]; then
             react="true"
             angular="true"
+            vue="true"
           fi
-          if [[ "$reactChanged" == "true" || "$angularChanged" == "true" ]]; then
+          if [[ "$reactChanged" == "true" || "$angularChanged" == "true" || "$vueChanged" == "true" ]]; then
             core="true"
           fi
 
           echo "core=$core" >> "$GITHUB_OUTPUT"
           echo "react=$react" >> "$GITHUB_OUTPUT"
           echo "angular=$angular" >> "$GITHUB_OUTPUT"
+          echo "vue=$vue" >> "$GITHUB_OUTPUT"
           echo "isHotfix=$isHotfix" >> "$GITHUB_OUTPUT"
           echo "isChangesetRelease=$isChangesetRelease" >> "$GITHUB_OUTPUT"
 
@@ -118,6 +126,7 @@ jobs:
             ./node_modules
             ./packages/react/node_modules
             ./packages/react/.vite
+            ./packages/vue/node_modules
             ./packages/angular/node_modules
             ./packages/angular/.vite
             ./packages/core/node_modules
@@ -169,6 +178,7 @@ jobs:
             ./node_modules
             ./packages/react/node_modules
             ./packages/react/.vite
+            ./packages/vue/node_modules
             ./packages/angular/node_modules
             ./packages/angular/.vite
             ./packages/core/node_modules
@@ -219,6 +229,7 @@ jobs:
             ./node_modules
             ./packages/react/node_modules
             ./packages/react/.vite
+            ./packages/vue/node_modules
             ./packages/angular/node_modules
             ./packages/angular/.vite
             ./packages/core/node_modules
@@ -274,6 +285,7 @@ jobs:
             ./node_modules
             ./packages/react/node_modules
             ./packages/react/.vite
+            ./packages/vue/node_modules
             ./packages/angular/node_modules
             ./packages/angular/.vite
             ./packages/core/node_modules
@@ -324,6 +336,7 @@ jobs:
             ./node_modules
             ./packages/react/node_modules
             ./packages/react/.vite
+            ./packages/vue/node_modules
             ./packages/angular/node_modules
             ./packages/angular/.vite
             ./packages/core/node_modules
@@ -353,6 +366,91 @@ jobs:
         working-directory: packages/angular
         run: npm run test:ci
 
+  build-vue:
+    runs-on: ubuntu-latest
+    needs: [detect-affected, global-install]
+    if: ${{ needs.detect-affected.outputs.vue == 'true' && needs.detect-affected.outputs.isHotfix != 'true' && needs.detect-affected.outputs.isChangesetRelease != 'true' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Restore cache node_modules and Vite cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ./node_modules
+            ./packages/react/node_modules
+            ./packages/react/.vite
+            ./packages/vue/node_modules
+            ./packages/angular/node_modules
+            ./packages/angular/.vite
+            ./packages/core/node_modules
+          key: deps-node20-PR-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+
+      - name: Restore cache build core
+        uses: actions/cache@v4
+        with:
+          path: |
+            ./packages/core/css
+            ./packages/core/dist
+          key: build-core-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+
+      - name: Build Vue Package
+        working-directory: packages/vue
+        run: npm run build
+
+  quality-vue:
+    runs-on: ubuntu-latest
+    needs: build-vue
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Restore cache node_modules and Vite cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ./node_modules
+            ./packages/react/node_modules
+            ./packages/react/.vite
+            ./packages/vue/node_modules
+            ./packages/angular/node_modules
+            ./packages/angular/.vite
+            ./packages/core/node_modules
+          key: deps-node20-PR-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+
+      - name: Restore cache build core
+        uses: actions/cache@v4
+        with:
+          path: |
+            ./packages/core/css
+            ./packages/core/dist
+          key: build-core-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+
+      # Informative only: tells which stylesheets to copy again from React.
+      - name: Compare styles with React
+        working-directory: packages/vue
+        continue-on-error: true
+        run: npm run check:styles
+
+      - name: Lint
+        working-directory: packages/vue
+        run: npm run lint
+
+      - name: Run tests
+        working-directory: packages/vue
+        run: npm run test:ci
+
   quality-core:
     runs-on: ubuntu-latest
     needs: [detect-affected, global-install]
@@ -373,6 +471,7 @@ jobs:
             ./node_modules
             ./packages/react/node_modules
             ./packages/react/.vite
+            ./packages/vue/node_modules
             ./packages/angular/node_modules
             ./packages/angular/.vite
             ./packages/core/node_modules
