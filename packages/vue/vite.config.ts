@@ -37,7 +37,7 @@ export default defineConfig({
       cssFileName: "style",
     },
     rollupOptions: {
-      external: ["vue"],
+      external: ["vue", /^@dnd-kit\//],
       output: {
         chunkFileNames: "chunks/[name]-[hash].js",
       },

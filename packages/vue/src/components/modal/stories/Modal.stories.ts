@@ -11,6 +11,8 @@ import { focusElementBeforeComponent } from "../../../../.storybook/testing/test
 import Button from "../../button/Button.vue";
 import { RegularIcons as RegularIconsList, TogglableIcons as TogglableIconsList } from "../../icon/IconMap";
 import Popover from "../../popover/Popover.vue";
+import Select from "../../select/Select.vue";
+import SplitButton from "../../splitButton/SplitButton.vue";
 import Textarea from "../../textarea/Textarea.vue";
 import Tooltip from "../../tooltip/Tooltip.vue";
 import Modal from "../Modal.vue";
@@ -122,12 +124,18 @@ export const WithCustomContent: Story = {
     size: "m",
   },
   render: (args) => ({
-    components: { Button, Modal, Popover, Textarea },
-    setup: () => ({ args, isOpen: ref(false) }),
+    components: { Button, Modal, Popover, Select, Textarea },
+    setup: () => ({
+      args,
+      isOpen: ref(false),
+      selectedOption: ref(""),
+      options: [1, 2, 3].map((index) => ({ value: `label-${index}`, label: `Label ${index}` })),
+    }),
     template: `
       <Button hierarchy="primary" label="Open Modal" @click="isOpen = true" />
       <Modal v-bind="args" v-model:is-open="isOpen">
         <Textarea label="Motif" resizeable />
+        <Select v-model:value="selectedOption" label="Select an option" :options="options" />
         <Popover content="Contenu du popover" title="Titre du popover" primary-button-label="Accepter">
           <Button hierarchy="primary" label="Custom Action" />
         </Popover>
@@ -168,6 +176,32 @@ export const PrimaryDanger: Story = {
     closeOnOverlayClick: true,
   },
   render: renderModal({ primaryButton: "Delete", isCritical: true }),
+};
+
+export const PrimarySplitButton: Story = {
+  args: { id: "modal-split", isOpen: false, title: "Save document", description: "Choose how to save your changes." },
+  render: (args) => ({
+    components: { Button, Modal, SplitButton },
+    setup: () => ({
+      args,
+      isOpen: ref(false),
+      options: [
+        { id: "save-draft", label: "Save as draft" },
+        { id: "save-template", label: "Save as template" },
+      ],
+    }),
+    template: `
+      <Button hierarchy="primary" label="Open Modal" @click="isOpen = true" />
+      <Modal v-bind="args" v-model:is-open="isOpen">
+        <template #secondaryButton>
+          <Button appearance="neutral" hierarchy="transparent" label="Cancel" @click="isOpen = false" />
+        </template>
+        <template #primaryButton>
+          <SplitButton label="Save" aria-label-right="More save options" :options="options" @click="isOpen = false" />
+        </template>
+      </Modal>
+    `,
+  }),
 };
 
 const handleContinue = fn();

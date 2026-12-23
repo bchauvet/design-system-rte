@@ -208,6 +208,7 @@ function handleKeyUp(event: KeyboardEvent) {
         :indeterminate="isIndeterminate"
         :is-disabled="disabled"
         aria-hidden="true"
+        inert
         tabindex="-1"
         style="pointer-events: none"
       />

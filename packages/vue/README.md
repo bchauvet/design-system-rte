@@ -1,6 +1,6 @@
 # Luciole — Vue
 
-> **Work in progress.** This package is not published on npm yet. Available: `Accordion`, `Avatar`, `Badge`, `Banner`, `Button`, `Card`, `Checkbox`, `CheckboxGroup`, `Chip`, `Divider`, `Drawer`, `Dropdown`, `Grid`, `Icon`, `IconButton`, `IconButtonToggle`, `Link`, `Loader`, `Modal`, `NumberInput`, `Pagination`, `Popover`, `RadioButton`, `RadioButtonGroup`, `Searchbar`, `Stepper`, `Switch`, `Tag`, `Textarea`, `TextInput`, `Toast`, `Tooltip` and `NavigationProvider`.
+> **Work in progress.** This package is not published on npm yet. Available: `Accordion`, `Avatar`, `Badge`, `Banner`, `Breadcrumbs`, `Button`, `Card`, `Checkbox`, `CheckboxGroup`, `Chip`, `Divider`, `Drawer`, `Dropdown`, `DynamicTab`, `FileUpload`, `Grid`, `Header`, `Icon`, `IconButton`, `IconButtonGroup`, `IconButtonToggle`, `Link`, `Loader`, `Modal`, `NumberInput`, `Pagination`, `Popover`, `RadioButton`, `RadioButtonGroup`, `Searchbar`, `SegmentedControl`, `Select`, `SideNav`, `SplitButton`, `Stepper`, `Switch`, `Tab`, `Tag`, `Textarea`, `TextInput`, `Toast`, `Tooltip`, `Treeview` and `NavigationProvider`.
 
 ### Setup
 

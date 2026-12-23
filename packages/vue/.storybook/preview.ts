@@ -8,20 +8,21 @@ import "./preview.scss";
 
 const preview: Preview = {
   decorators: [
-    (_, { viewMode }) => ({
-      setup: () => ({
-        wrapperStyle: {
-          backgroundColor: "var(--background-default)",
-          marginTop: viewMode === "story" ? "80px" : "0",
-          padding: "24px",
-        },
-      }),
-      template: `
-        <div :style="wrapperStyle">
-          <div style="margin: auto; width: fit-content"><story /></div>
-        </div>
-      `,
-    }),
+    (_, { id, viewMode }) => {
+      const isHeader = id.includes("composants-header");
+      const isFullWidth = isHeader || id.includes("sidenav");
+      return {
+        setup: () => ({
+          wrapperStyle: {
+            backgroundColor: "var(--background-default)",
+            marginTop: viewMode === "story" ? "80px" : "0",
+            padding: isHeader ? "0" : "24px",
+          },
+          contentStyle: isFullWidth ? { width: "100%" } : { margin: "auto", width: "fit-content" },
+        }),
+        template: `<div :style="wrapperStyle"><div :style="contentStyle"><story /></div></div>`,
+      };
+    },
   ],
   // The theme selector outlives the stories and could keep the focus of the previous one.
   beforeEach: () => {
