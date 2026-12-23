@@ -184,8 +184,8 @@ function toggleAll() {
         :show-label-requirement="showLabelRequirement"
       />
       <Dropdown
-        v-model:is-open="isOpen"
         :id="dropdownId"
+        v-model:is-open="isOpen"
         :dropdown-id="dropdownId"
         :offset="SELECT_DROPDOWN_OFFSET"
         :auto-close="!multiple"
